@@ -1,0 +1,36 @@
+name: Survey Analysis
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  analyze:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas matplotlib
+
+    - name: Run analysis
+      run: python analyze_survey.py
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: survey-results
+        path: |
+          hardest_to_replace_summary.csv
+          program_value_analysis.png
